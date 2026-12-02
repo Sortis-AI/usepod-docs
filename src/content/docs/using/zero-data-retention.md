@@ -88,19 +88,31 @@ this sits next to the other routing headers.
 
 ### Request fields refused under ZDR
 
-Two Venice options make the upstream pass request content to a third-party
-service that has no zero-data-retention terms. A ZDR request that sets either
-to `true` returns `400` `zdr_unavailable`, naming the field:
+Some options make the upstream pass request content to a third-party service
+that has no zero-data-retention terms. A ZDR request that sets either of these
+Venice options to `true` returns `400` `zdr_unavailable`, naming the field:
 
 - `venice_parameters.enable_web_scraping` (URLs are fetched through Firecrawl)
 - `venice_parameters.enable_x_search` (the search runs at xAI)
+
+When OpenRouter is one of the model's ZDR providers, three more are refused
+the same way, because OpenRouter's ZDR rule covers model endpoints and not the
+services behind these:
+
+- `plugins`
+- `web_search_options`
+- OpenRouter server tools (a `tools` entry whose `type` starts with
+  `openrouter:`)
+
+On an OpenRouter ZDR route UsePod sets `provider.zdr` and `provider.only`
+itself; any other `provider` preference you send is kept.
 
 Nothing is removed from a request. Function tools (`tools`, `tool_choice`) and
 every other field are passed through unchanged, including
 `venice_parameters.enable_web_search`. What your code does with a tool call is
 outside UsePod.
 
-To use one of the two options on an account with the ZDR default on, send
+To use one of these options on an account with the ZDR default on, send
 `X-Pod-ZDR: false` on that request.
 
 ## ZDR upstreams
@@ -109,12 +121,20 @@ To use one of the two options on an account with the ZDR default on, send
 | --- | --- | --- |
 | Venice | Only the models Venice classes as "private" | [Venice privacy](https://docs.venice.ai/overview/privacy.md) |
 | Boundless | All served models except the ones Boundless flags Non-ZDR, currently its Anthropic Claude models | [Boundless terms, §3.2](https://inference.boundless.network/terms.md), [Boundless ZDR and privacy](https://inference.boundless.network/docs/zdr-privacy.md) |
+| OpenRouter | Only models with an endpoint OpenRouter lists as zero data retention without Safety Retention, priced at or under the model's normal OpenRouter rate | [OpenRouter ZDR](https://openrouter.ai/docs/guides/features/zdr.md) |
+
+A ZDR request sent to OpenRouter is pinned to those endpoints, so it cannot be
+served by an endpoint that retains prompts for safety review. One exception
+applies to every OpenRouter request, ZDR included: OpenRouter screens requests
+for child sexual abuse material and may retain flagged content for review and
+reporting.
 
 Venice's "anonymized" models are not ZDR, because a third-party provider sees
 the prompt. On Venice that class includes all Claude, GPT, and Gemini models.
 
-**Claude models currently have no ZDR route.** A ZDR request for one returns
-`400` `zdr_unavailable`.
+Many Claude and GPT models have a ZDR route through OpenRouter. **Gemini
+models currently have no ZDR route.** A ZDR request for a model without one
+returns `400` `zdr_unavailable`. The lists below are the source of truth.
 
 Eligibility is re-checked hourly from each upstream's published catalog. A
 model whose status cannot be re-confirmed within 24 hours stops being
