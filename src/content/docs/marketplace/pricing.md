@@ -50,3 +50,17 @@ the price of the provider that served the request.
   provider publishes one.
 
 A missing cache price is never treated as free.
+
+## ZDR rates
+
+Under [zero data retention](/using/zero-data-retention/) fewer routes qualify,
+so a model's ZDR rate can be the same as or higher than its normal rate.
+
+- The Models screen shows each model's ZDR rate when the ZDR toggle is on.
+- `GET /v1/marketplace/models` returns `zdr: {input_per_1m, output_per_1m}` per
+  model, or `zdr: null` when the model has no ZDR route. Each
+  `centralized_providers[]` entry has `zdr: true|false`.
+
+The displayed ZDR rate is the cheapest ZDR route's rate. A ZDR request is
+billed at that rate unless that route fails and a more expensive ZDR provider
+serves it, in which case it is billed at that provider's rate.

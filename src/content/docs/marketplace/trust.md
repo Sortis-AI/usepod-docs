@@ -28,9 +28,18 @@ from the expected output. Runs that deviate beyond a threshold are flagged, and 
 sustained flag rate triggers manual review. This catches providers that
 misreport the model they serve.
 
+## Zero data retention
+
+Separately from the mechanisms above, a request can be restricted to upstreams
+whose published terms say they do not store prompt or output content. This is a
+retention rule backed by those terms, not by attestation or encryption, and it
+never routes to marketplace operators or key relays. See
+[Zero data retention](/using/zero-data-retention/) for exactly what it covers.
+
 ## What's deferred
 
 Stronger guarantees — TEE attestation, content-addressed model registries,
 on-chain stake/slashing, and a privacy layer — are on the roadmap but
 intentionally deferred until marketplace traction justifies their complexity.
-Today's stack is tokenizer-side counts, reputation, bonds, and canaries.
+Today's stack is tokenizer-side counts, reputation, bonds, and canaries. Zero
+data retention routing is not that privacy layer.

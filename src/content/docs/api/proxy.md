@@ -22,7 +22,7 @@ Common endpoints behind the proxy:
 | --- | --- |
 | `/v1/chat/completions` | OpenAI chat completions (streaming and non-streaming) |
 | `/v1/messages` | Anthropic messages |
-| `/v1/models` | Model listing |
+| `/v1/models` | Model listing. `?zdr=true` lists only models with a [zero-data-retention](/using/zero-data-retention/) route, which is also the default listing when the account's `zdr_default` is on |
 | `/v1/responses` (also `/responses`) | OpenAI Responses API, translated onto the same routing and billing as chat completions. Streaming and tool calls work; stateless — `previous_response_id` is rejected, so clients resend history — and hosted tools (`web_search`, `file_search`, `tool_search`) are ignored. Used by Codex CLI, which speaks only this surface. |
 
 ## Request headers
@@ -34,10 +34,13 @@ Common endpoints behind the proxy:
 | `X-Pod-Max-Price-Output` | no | Max price per million output tokens (USDC microunits) |
 | `X-Pod-Routing-Mode` | no | `auto` (default), `marketplace-only`, or `centralized-only` |
 | `X-Pod-Providers` | no | Comma-separated provider names to pin this request to |
+| `X-Pod-ZDR` | no | `true` routes this request only to zero-data-retention upstreams; `false` turns that off for this request even when the account default is on. Any other value returns `400`. Absent: the account default applies (off unless set) |
 
 The `Authorization` / `api_key` your SDK sends is ignored — auth is the token in
-the path. See [Spend controls](/using/spend-controls/) for the price headers and
-[Routing & matching](/marketplace/routing/) for the routing headers.
+the path. See [Spend controls](/using/spend-controls/) for the price headers,
+[Routing & matching](/marketplace/routing/) for the routing headers, and
+[Zero data retention](/using/zero-data-retention/) for `X-Pod-ZDR` and the
+`zdr_default` account setting (`PATCH /proxy/<token>/profile`).
 
 ## Response headers
 
@@ -46,6 +49,7 @@ the path. See [Spend controls](/using/spend-controls/) for the price headers and
 | `X-Balance-Remaining` | Remaining token balance after this request |
 | `X-Pod-Route` | Which source served the request: marketplace, key relay, or centralized |
 | `X-Pod-Provider-Id` | The specific provider that served it — a provider name for centralized routes, a provider UUID for marketplace and key-relay routes |
+| `X-Pod-ZDR` | `true` on every response served under [zero data retention](/using/zero-data-retention/) |
 
 ## Limits
 
@@ -67,6 +71,19 @@ and nothing is billed.
 - An **unknown token** returns `401`.
 - In marketplace-only mode, **no provider at your price** returns a dedicated
   no-provider result rather than billing at a higher price.
+
+With [zero data retention](/using/zero-data-retention/) on, by header or by
+account default:
+
+- A model with **no ZDR route** returns `400` with error type
+  `zdr_unavailable`.
+- An `X-Pod-ZDR` value other than `true` or `false` returns `400`.
+- `X-Pod-ZDR: true` with `X-Pod-Routing-Mode: marketplace-only` returns `400`.
+- An `X-Pod-Providers` pin with **no ZDR provider** for the model returns `400`.
+- Image endpoints and `/v1/messages/count_tokens` return `400`. They are not
+  covered by ZDR yet.
+- ZDR routes that exist but **all fail upstream** return `503` with error type
+  `provider_unavailable`. The request is never sent to a non-ZDR route.
 
 Streaming responses are relayed byte-for-byte from the selected source; token
 usage is extracted from the stream for settlement.

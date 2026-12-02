@@ -126,6 +126,7 @@ export default defineConfig({
 						{ label: 'Quickstart', slug: 'using/quickstart' },
 						{ label: 'Drop-in API', slug: 'using/drop-in-api' },
 						{ label: 'Spend controls', slug: 'using/spend-controls' },
+						{ label: 'Zero data retention', slug: 'using/zero-data-retention' },
 						{ label: 'Funding your balance', slug: 'using/funding' },
 					],
 				},

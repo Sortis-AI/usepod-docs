@@ -95,6 +95,30 @@ Three things to know:
 Check `X-Pod-Provider-Id` on the response to confirm which provider served the
 request.
 
+## Zero data retention
+
+`X-Pod-ZDR: true`, or an account with `zdr_default` on, restricts a request to
+upstreams whose published terms say they do not store prompt or output content.
+It is a hard constraint, like a pin. The definition, the upstream list, and
+what is still retained are on [Zero data retention](/using/zero-data-retention/).
+
+How it combines with the rest of this page:
+
+- **Selection order.** Marketplace providers and key relays are skipped. Only
+  ZDR-eligible centralized providers and the ZDR backstop are candidates.
+- **Fallback.** There is none outside the ZDR set. A model with no ZDR route
+  returns `400` with error type `zdr_unavailable`. If ZDR routes exist but all
+  fail upstream, the request returns `503` with error type
+  `provider_unavailable`.
+- **Routing modes.** `X-Pod-ZDR: true` with
+  `X-Pod-Routing-Mode: marketplace-only` is contradictory and returns `400`.
+- **Pins.** `X-Pod-Providers` is intersected with the ZDR set. A pin with no
+  ZDR provider for the model returns `400`.
+- **Per-request override.** `X-Pod-ZDR: false` turns ZDR off for one request
+  even when the account default is on.
+
+A response served under ZDR carries the response header `X-Pod-ZDR: true`.
+
 ## Provider health
 
 Both tiers demote providers on their own recent record. A marketplace relay or
@@ -112,5 +136,9 @@ Drop-in compatibility is the load-bearing promise: clients must never break
 because the marketplace is thin for a given model at a given moment. Centralized
 fallback guarantees a request can always be served, so the marketplace can grow
 density without stranding users.
+
+The exceptions are the hard constraints you set yourself: a provider pin and
+[zero data retention](#zero-data-retention) both fail the request rather than
+route outside the set you asked for.
 
 The `X-Pod-Route` response header tells you which path served each request.

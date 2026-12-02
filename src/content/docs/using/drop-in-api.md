@@ -69,8 +69,13 @@ Every proxied response includes:
 - `X-Pod-Route` — which path served the request (marketplace, key relay, or
   centralized fallback).
 
+Responses served under [zero data retention](/using/zero-data-retention/) also
+carry `X-Pod-ZDR: true`.
+
 ## Notes
 
 - The `api_key` your SDK requires is ignored — authentication is the token in the
   base URL. Use any placeholder.
 - Want to bound cost per request? See [Spend controls](/using/spend-controls/).
+- Need requests served only by upstreams that do not store prompt or output
+  content? See [Zero data retention](/using/zero-data-retention/).
