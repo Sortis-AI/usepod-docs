@@ -70,6 +70,7 @@ The order you list them in is the order they are tried.
 | `nousresearch` | Nous Research | Hermes family and other open-weight models |
 | `google` | Google | Gemini models |
 | `surplus` | Surplus Intelligence | Order-book meta-aggregator; normally the price backstop tier |
+| `boundless` | Boundless | Open-weight models, zero data retention on most of them |
 | `c0mpute` | c0mpute.ai | Per-request (flat-fee) priced models only; reachable only by explicit model selection |
 | `uomi` | UomiRouter | Aggregating router of open-weight models |
 
@@ -105,7 +106,7 @@ what is still retained are on [Zero data retention](/using/zero-data-retention/)
 How it combines with the rest of this page:
 
 - **Selection order.** Marketplace providers and key relays are skipped. Only
-  ZDR-eligible centralized providers and the ZDR backstop are candidates.
+  ZDR-eligible centralized providers are candidates.
 - **Fallback.** There is none outside the ZDR set. A model with no ZDR route
   returns `400` with error type `zdr_unavailable`. If ZDR routes exist but all
   fail upstream, the request returns `503` with error type

@@ -71,7 +71,7 @@ The default is a default, not a lock. Anyone holding the account token can send
 
 ## How a ZDR request is routed
 
-- Only ZDR-eligible centralized providers and the ZDR backstop are used.
+- Only ZDR-eligible centralized providers are used.
 - Marketplace GPU operators and key relays (resold keys) are never used.
 - There is never a fallback to a non-ZDR route. If every ZDR route for the
   model fails upstream, the request returns `503`.
@@ -80,7 +80,8 @@ The default is a default, not a lock. Anyone holding the account token can send
 - `X-Pod-ZDR: true` together with `X-Pod-Routing-Mode: marketplace-only` is
   contradictory and returns `400`.
 
-A ZDR response has `X-Pod-Route: centralized` or `X-Pod-Route: boundless`.
+A ZDR response has `X-Pod-Route: centralized`, and `X-Pod-Provider-Id` names
+the provider that served it.
 
 See [Routing & matching](/marketplace/routing/#zero-data-retention) for how
 this sits next to the other routing headers.
@@ -132,9 +133,6 @@ will work.
 The Models screen on the dashboard has a ZDR toggle that shows the same set
 with each model's ZDR rate.
 
-A few models have a ZDR route and no other route. They appear only in these
-ZDR listings, and a request for one without ZDR fails.
-
 ## Endpoints
 
 ZDR works on:
@@ -143,9 +141,9 @@ ZDR works on:
 - `/v1/messages`
 - `/v1/responses`
 - the [x402 pay-per-request](/api/x402-payments/) endpoints, with two
-  limits: x402 has no account, so only the header applies; and the ZDR
-  backstop does not serve x402, so a model whose only ZDR route is the
-  backstop returns `400` `zdr_unavailable` there
+  limits: x402 has no account, so only the header applies; and Boundless
+  does not serve x402, so a model whose only ZDR provider is Boundless
+  returns `400` `zdr_unavailable` there
 
 Not covered yet. These return `400` when ZDR is on:
 
