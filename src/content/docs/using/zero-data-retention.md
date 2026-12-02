@@ -85,18 +85,22 @@ A ZDR response has `X-Pod-Route: centralized` or `X-Pod-Route: boundless`.
 See [Routing & matching](/marketplace/routing/#zero-data-retention) for how
 this sits next to the other routing headers.
 
-### Request fields removed under ZDR
+### Request fields refused under ZDR
 
-Some request fields make an upstream pass the prompt to a third-party tool with
-its own retention terms. On a ZDR request UsePod removes them before
-dispatch:
+Two Venice options make the upstream pass request content to a third-party
+service that has no zero-data-retention terms. A ZDR request that sets either
+to `true` returns `400` `zdr_unavailable`, naming the field:
 
-- top-level `plugins` and `web_search_options`
-- `venice_parameters.enable_web_search`, `enable_web_scraping` and
-  `enable_web_citations`
+- `venice_parameters.enable_web_scraping` (URLs are fetched through Firecrawl)
+- `venice_parameters.enable_x_search` (the search runs at xAI)
 
-Your own function tools (`tools`) are not affected. What your code does with a
-tool call is outside UsePod.
+Nothing is removed from a request. Function tools (`tools`, `tool_choice`) and
+every other field are passed through unchanged, including
+`venice_parameters.enable_web_search`. What your code does with a tool call is
+outside UsePod.
+
+To use one of the two options on an account with the ZDR default on, send
+`X-Pod-ZDR: false` on that request.
 
 ## ZDR upstreams
 
@@ -127,6 +131,9 @@ will work.
 
 The Models screen on the dashboard has a ZDR toggle that shows the same set
 with each model's ZDR rate.
+
+A few models have a ZDR route and no other route. They appear only in these
+ZDR listings, and a request for one without ZDR fails.
 
 ## Endpoints
 
