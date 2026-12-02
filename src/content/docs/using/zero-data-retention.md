@@ -121,7 +121,7 @@ To use one of these options on an account with the ZDR default on, send
 | --- | --- | --- |
 | Venice | Only the models Venice classes as "private" | [Venice privacy](https://docs.venice.ai/overview/privacy.md) |
 | Boundless | All served models except the ones Boundless flags Non-ZDR, currently its Anthropic Claude models | [Boundless terms, §3.2](https://inference.boundless.network/terms.md), [Boundless ZDR and privacy](https://inference.boundless.network/docs/zdr-privacy.md) |
-| OpenRouter | Only models with an endpoint OpenRouter lists as zero data retention without Safety Retention, priced at or under the model's normal OpenRouter rate | [OpenRouter ZDR](https://openrouter.ai/docs/guides/features/zdr.md) |
+| OpenRouter | Models with an endpoint OpenRouter lists as zero data retention without Safety Retention. When those endpoints cost more than the model's normal OpenRouter rate, the model's ZDR rate is higher than its normal rate | [OpenRouter ZDR](https://openrouter.ai/docs/guides/features/zdr.md) |
 
 A ZDR request sent to OpenRouter is pinned to those endpoints, so it cannot be
 served by an endpoint that retains prompts for safety review. One exception
@@ -183,12 +183,24 @@ request is billed at that rate unless that route fails and a more expensive
 ZDR provider serves the request, in which case it is billed at that provider's
 rate. This is the same rule non-ZDR centralized requests follow.
 
+On OpenRouter, a model's zero-data-retention endpoints can all cost more than
+the model's normal OpenRouter price. The model still has a ZDR route. Its
+OpenRouter ZDR rate is then the price of its cheapest ZDR endpoints, and a ZDR
+request is pinned to the endpoints at or under that rate. The rate is a
+ceiling for that route: an OpenRouter request is billed what OpenRouter
+charged for it, and no pinned endpoint charges more than the rate.
+
+`X-Pod-Max-Price-Input` and `X-Pod-Max-Price-Output` apply to ZDR rates. A
+ZDR request whose every ZDR route is above the ceiling returns `402`.
+
 ZDR rates are published per model:
 
 - On the Models screen, with the ZDR toggle on.
 - In `GET /v1/marketplace/models`: each model has
   `zdr: {input_per_1m, output_per_1m}`, or `zdr: null` when it has no ZDR
-  route. Each `centralized_providers[]` entry has `zdr: true|false`.
+  route. Each `centralized_providers[]` entry has `zdr: true|false`, and
+  `zdr_input_per_1m` / `zdr_output_per_1m` when that provider's ZDR rate
+  differs from its normal rate.
 
 See [Pricing](/marketplace/pricing/#zdr-rates).
 
